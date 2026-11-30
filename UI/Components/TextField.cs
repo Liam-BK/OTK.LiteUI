@@ -207,6 +207,8 @@ namespace OTK.LiteUI.UI.Components
 
         private const float defaultTextSize = 25.0f;
 
+        public int TotalLines => label.TotalLines;
+
         /// <summary>
         /// Gets or sets the size of the displayed text.
         /// </summary>
@@ -759,6 +761,21 @@ namespace OTK.LiteUI.UI.Components
                     OnEnterPressed?.Invoke();
                     return;
                 }
+            }
+            else if (e.Key == Keys.Tab)
+            {
+                if (IsSelecting)
+                {
+                    RemoveCharacter(SelectedRange);
+                    CollapseSelectionLeft();
+                }
+                var sb = new StringBuilder(Text);
+                sb.Insert(GlobalCaretIndex, '\t');
+                caretIndex++;
+                desiredColumn = caretIndex;
+                CollapseSelectionRight();
+                Text = sb.ToString();
+                label.ForceUpdateGlyphs();
             }
             else if (e.Key == Keys.Backspace)
             {

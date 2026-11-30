@@ -349,12 +349,13 @@ namespace OTK.LiteUI.Core
         /// </summary>
         /// <param name="filePath">The path to the font file.</param>
         /// <param name="fontSize">The pixel size of the characters on the atlas.</param>
+        /// <param name="enableKerning">enables kerning to be retrieved from the legacy kern table if true, or sets it to zero if false</param>
         /// <param name="resolution">The resolution of the generated character texture.</param>
         /// <param name="firstChar">The first character to include.</param>
         /// <param name="lastChar">The last character to include.</param>
-        public void LoadFont(string filePath, int fontSize = 32, TextureResolution resolution = TextureResolution.R512, char firstChar = ' ', char lastChar = '~')
+        public void LoadFont(string filePath, int fontSize = 32, bool enableKerning = true, TextureResolution resolution = TextureResolution.R512, char firstChar = ' ', char lastChar = '~')
         {
-            fontManager.LoadFont(textureManager, filePath, fontSize, resolution, firstChar, lastChar);
+            fontManager.LoadFont(textureManager, filePath, enableKerning, fontSize, resolution, firstChar, lastChar);
         }
 
         private void UpdateProjection()

@@ -48,6 +48,8 @@ namespace OTK.LiteUI.UI.Components
             }
         }
 
+        private const int tabSize = 4;
+
         private float _size = 0;
 
         /// <summary>
@@ -365,9 +367,36 @@ namespace OTK.LiteUI.UI.Components
                     _lines.Add([]);
                     continue;
                 }
+
+                if (c == '\t')
+                {
+                    var spaceAdvance = fontData.GlyphAdvances[' '] / fontData.ScaleFactor * Size;
+                    var tempCharBounds = fontData.GlyphBounds[' '] / fontData.ScaleFactor * Size;
+                    var tempOffset = fontData.Offsets[' '] / fontData.ScaleFactor * Size;
+                    var tabWidth = spaceAdvance * tabSize;
+
+                    float tabStart = XCursor;
+                    float relativeX = XCursor - Origin.X;
+                    float tabEnd = (1 + MathF.Floor(relativeX / tabWidth)) * tabWidth + Origin.X;
+                    float tabCenter = (tabStart + tabEnd) * 0.5f;
+
+                    var tempGlyphHeight = tempCharBounds.W - tempCharBounds.Y;
+
+                    var tempGlyph = new UIQuad();
+                    tempGlyph.position = new Vector2(tabCenter, YCursor - tempGlyphHeight * 0.5f * Size - tempOffset.Y * Size);
+                    tempGlyph.size = new Vector2(tabEnd - tabStart, tempGlyphHeight * Size);
+                    tempGlyph.textureLayer = -1;
+                    tempGlyph.colour = Vector4.Zero;
+                    _lines[currentLine].Add(tempGlyph);
+                    XCursor = tabEnd;
+                    continue;
+                }
+
                 if (!fontData.GlyphUVs.TryGetValue(c, out var UVs)) continue;
                 if (!fontData.GlyphBounds.TryGetValue(c, out var charBounds)) continue;
                 if (!fontData.Offsets.TryGetValue(c, out var offset)) continue;
+                if (!fontData.GlyphAdvances.TryGetValue(c, out var advance)) continue;
+
                 float kern = 0.0f;
                 if (i < Text.Length - 1)
                 {
@@ -378,9 +407,10 @@ namespace OTK.LiteUI.UI.Components
                     }
                 }
                 offset /= fontData.ScaleFactor;
+                advance /= fontData.ScaleFactor;
 
                 float glyphHeight = (float)(charBounds.W - charBounds.Y) / fontData.ScaleFactor;
-                float glyphWidth = c == ' ' ? 0.5f : (UVs.Z - UVs.X) / (UVs.W - UVs.Y) * glyphHeight;
+                float glyphWidth = (float)(charBounds.Z - charBounds.X) / fontData.ScaleFactor;
                 var glyph = new UIQuad();
 
                 glyph.position = new Vector2(XCursor + glyphWidth * 0.5f * Size, YCursor - glyphHeight * 0.5f * Size - offset.Y * Size);
@@ -398,7 +428,7 @@ namespace OTK.LiteUI.UI.Components
                 Canvas.TryGetTexture(FontKey, out var layer);
                 glyph.textureLayer = layer;
                 _lines[currentLine].Add(glyph);
-                XCursor += glyphWidth * Size + kern * Size + offset.X * Size;
+                XCursor += advance * Size + kern * Size + offset.X * Size;
             }
             _bounds.Y = Origin.Y - (_lines.Count - 1) * (Size + LineSpacing) - LineSpacing;
             _bounds.W = Origin.Y + Size;

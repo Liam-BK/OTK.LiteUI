@@ -30,6 +30,11 @@ namespace OTK.LiteUI.UI.Rendering.Backend
         public Dictionary<char, Vector4> GlyphBounds = new();
 
         /// <summary>
+        /// maps horizontal advances for each glyph
+        /// </summary>
+        public Dictionary<char, float> GlyphAdvances = new();
+
+        /// <summary>
         /// Maps each character to its rendering offset from the glyph's origin.
         /// </summary>
         public Dictionary<char, Vector2> Offsets = new();
@@ -67,6 +72,7 @@ namespace OTK.LiteUI.UI.Rendering.Backend
         /// </summary>
         /// <param name="manager">The TextureManager that handles the generated font atlas.</param>
         /// <param name="filePath">The path to the .ttf font file you want to load.</param>
+        /// <param name="enableKerning">enables kerning to be retrieved from the legacy kern table if true, or sets it to zero if false</param>
         /// <param name="fontSize">The desired pixel height of each glyph when baked.</param>
         /// <param name="resolution">The total width and height in pixels of the generated font atlas texture.</param>
         /// <param name="firstChar">The first Unicode character to include in the generated font atlas. 
@@ -74,7 +80,7 @@ namespace OTK.LiteUI.UI.Rendering.Backend
         /// <param name="lastChar">The last Unicode character to include in the generated font atlas. 
         /// Only characters from firstChar to lastChar (inclusive) will be baked.</param>
         /// <exception cref="Exception">Thrown if baking the bitmap fails</exception>
-        public void LoadFont(TextureManager manager, string filePath, int fontSize = 32, TextureResolution resolution = TextureResolution.R512, char firstChar = ' ', char lastChar = '~')
+        public void LoadFont(TextureManager manager, string filePath, bool enableKerning, int fontSize = 32, TextureResolution resolution = TextureResolution.R512, char firstChar = ' ', char lastChar = '~')
         {
             var bytes = ResourceIO.GetBytes(filePath);
             if (bytes is null)
@@ -94,6 +100,7 @@ namespace OTK.LiteUI.UI.Rendering.Backend
             Dictionary<char, Vector4> glyphUVData = new();
             Dictionary<char, Vector4> glyphBoundsData = new();
             Dictionary<char, Vector2> offsets = new();
+            Dictionary<char, float> glyphAdvances = new();
             for (int i = 0; i < numChars; i++)
             {
                 var bc1 = bakedChars[i];
@@ -107,6 +114,8 @@ namespace OTK.LiteUI.UI.Rendering.Backend
                 glyphUVData.Add((char)(firstChar + i), glyphUVs);
                 glyphBoundsData.Add((char)(firstChar + i), glyphBounds);
                 offsets.Add((char)(firstChar + i), new Vector2(bc1.xoff, bc1.yoff));
+                glyphAdvances.Add((char)(firstChar + i), bc1.xadvance);
+                Console.WriteLine($"character: {(char)(firstChar + i)}, advance: {bc1.xadvance}");
             }
 
             var image = new ImageData()
@@ -128,8 +137,9 @@ namespace OTK.LiteUI.UI.Rendering.Backend
                 Bitmap = image,
                 GlyphUVs = glyphUVData,
                 GlyphBounds = glyphBoundsData,
+                GlyphAdvances = glyphAdvances,
                 Offsets = offsets,
-                Kerning = GenerateKerningTable(filePath, firstChar, lastChar),
+                Kerning = GenerateKerningTable(filePath, enableKerning, firstChar, lastChar),
                 ScaleFactor = bakedChars['H' - firstChar].y1 - bakedChars['H' - firstChar].y0
             };
 
@@ -263,7 +273,7 @@ namespace OTK.LiteUI.UI.Rendering.Backend
             }
         }
 
-        private static Dictionary<(char, char), float> GenerateKerningTable(string filePath, char firstChar, char lastChar)
+        private static Dictionary<(char, char), float> GenerateKerningTable(string filePath, bool enableKerning, char firstChar, char lastChar)
         {
             Dictionary<(char, char), float> kerning = new();
 
@@ -276,7 +286,7 @@ namespace OTK.LiteUI.UI.Rendering.Backend
 
             Typeface typeface = reader.Read(fs);
             var gpos = typeface.GPOSTable;
-            if (gpos is not null)
+            if (gpos is not null && enableKerning)
             {
                 string resourceName = filePath.Contains("Italic.ttf") ? "OTK.LiteUI.Assets.Kerning.DefaultKerningItalic.txt" : "OTK.LiteUI.Assets.Kerning.DefaultKerning.txt";
                 var asm = Assembly.GetExecutingAssembly();
@@ -301,6 +311,11 @@ namespace OTK.LiteUI.UI.Rendering.Backend
                 {
                     try
                     {
+                        if (!enableKerning)
+                        {
+                            kerning.Add((a, b), 0);
+                            continue;
+                        }
                         float kernValue = typeface.GetKernDistance(typeface.GetGlyphIndex(a), typeface.GetGlyphIndex(b));
                         var hIndex = typeface.GetGlyphIndex('H');
                         float divisor = typeface.GetAdvanceWidthFromGlyphIndex(hIndex);
