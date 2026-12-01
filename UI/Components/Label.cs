@@ -146,6 +146,7 @@ namespace OTK.LiteUI.UI.Components
             set
             {
                 _bounds = value;
+                // _bounds = new Vector4(value.X, value.Y - LineSpacing, value.Z, value.W);
                 Size = (value.W - value.Y) * 0.5f;
                 var y = value.Y + (value.W - value.Y) * 0.25f;
                 float x;

@@ -203,7 +203,7 @@ namespace OTK.LiteUI.UI.Components
         {
             get
             {
-                return new Vector2(Bounds.X + Inset - ScrollOffset.X, Bounds.W - TextSize - Inset + ScrollOffset.Y);
+                return new Vector2(Bounds.X + Inset - ScrollOffset.X, Bounds.W - TextSize - Label.LineSpacing * 0.5f - Inset + ScrollOffset.Y);
             }
         }
 
@@ -256,7 +256,7 @@ namespace OTK.LiteUI.UI.Components
             {
                 if (label is null) return Vector2.Zero;
                 var view = ViewPort;
-                return new Vector2(Math.Max(label.Width - (view.Z - view.X), 0), Math.Max(label.Height - (view.W - view.Y) - Inset, 0));
+                return new Vector2(Math.Max(label.Width - (view.Z - view.X), 0), Math.Max(label.Height - (view.W - view.Y) - Inset + Label.LineSpacing, 0));
             }
         }
 
