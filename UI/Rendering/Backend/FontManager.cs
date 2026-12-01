@@ -115,7 +115,6 @@ namespace OTK.LiteUI.UI.Rendering.Backend
                 glyphBoundsData.Add((char)(firstChar + i), glyphBounds);
                 offsets.Add((char)(firstChar + i), new Vector2(bc1.xoff, bc1.yoff));
                 glyphAdvances.Add((char)(firstChar + i), bc1.xadvance);
-                Console.WriteLine($"character: {(char)(firstChar + i)}, advance: {bc1.xadvance}");
             }
 
             var image = new ImageData()
