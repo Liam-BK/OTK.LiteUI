@@ -20,11 +20,6 @@ namespace OTK.LiteUI.UI.Components
         private List<UIComponent> _children = new List<UIComponent>();
 
         /// <summary>
-        /// Gets or sets the multiplier applied to mouse wheel scrolling.
-        /// </summary>
-        public static float ScrollMultiplier = 5.0f;
-
-        /// <summary>
         /// Gets or sets the anchor used by the panel and its children.
         /// </summary>
         public override AnchorType Anchor
@@ -498,7 +493,7 @@ namespace OTK.LiteUI.UI.Components
                     return true;
                 }
             }
-            ScrollOffset = new Vector2(ScrollOffset.X - mouse.ScrollDelta.X * ScrollMultiplier, ScrollOffset.Y - mouse.ScrollDelta.Y * ScrollMultiplier);
+            ScrollOffset = new Vector2(ScrollOffset.X - mouse.ScrollDelta.X * ScrollBar.scrollSensitivity, ScrollOffset.Y - mouse.ScrollDelta.Y * ScrollBar.scrollSensitivity);
             ApplyLayout();
             return base.OnMouseWheel(mouse);
         }

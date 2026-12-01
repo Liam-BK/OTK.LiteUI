@@ -34,6 +34,8 @@ namespace OTK.LiteUI.UI.Components
     {
         protected readonly Label label;
 
+        public static float ScrollMultiplier = 5.0f;
+
         /// <summary>
         /// Gets or sets the anchor used by the text field and its text label.
         /// </summary>
@@ -849,9 +851,7 @@ namespace OTK.LiteUI.UI.Components
 
             if (consumesScroll)
             {
-                ScrollOffset = new Vector2(
-                            ScrollOffset.X - mouse.ScrollDelta.X * ScrollBar.scrollSensitivity,
-                            ScrollOffset.Y - mouse.ScrollDelta.Y * ScrollBar.scrollSensitivity);
+                ScrollOffset = new Vector2(ScrollOffset.X - mouse.ScrollDelta.X * ScrollBar.scrollSensitivity, ScrollOffset.Y - mouse.ScrollDelta.Y * ScrollBar.scrollSensitivity);
                 UpdateLabelOrigin();
             }
             return consumesScroll;

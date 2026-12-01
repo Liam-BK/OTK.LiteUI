@@ -146,7 +146,7 @@ namespace OTK.LiteUI.UI.Components
         /// <summary>
         /// The sensitivity multiplier applied to mouse wheel scrolling.
         /// </summary>
-        public const float scrollSensitivity = 0.4f;
+        public static float scrollSensitivity = 5.0f;
 
         private bool _isPressed = false;
 
