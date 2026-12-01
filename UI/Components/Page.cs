@@ -81,6 +81,15 @@ namespace OTK.LiteUI.UI.Components
         }
 
         /// <summary>
+        /// Removes a Child Element at the specified index.
+        /// </summary>
+        /// <param name="index">The index from which to remove the Child Element.</param>
+        public void RemoveAt(int index)
+        {
+            Children.RemoveAt(index);
+        }
+
+        /// <summary>
         /// Does nothing because pages do not support layouts. Implemented to satisfy <see cref="IUIContainer"/>.
         /// </summary>
         /// <param name="layout">The layout to apply.</param>

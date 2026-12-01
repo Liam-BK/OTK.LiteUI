@@ -25,6 +25,12 @@ namespace OTK.LiteUI.UI.Interfaces
         void RemoveChild(UIComponent child);
 
         /// <summary>
+        /// Removes a Child Element at the specified index.
+        /// </summary>
+        /// <param name="index">The index from which to remove the Child Element.</param>
+        void RemoveAt(int index);
+
+        /// <summary>
         /// Removes all child components from the container.
         /// </summary>
         void Clear();

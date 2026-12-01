@@ -258,6 +258,16 @@ namespace OTK.LiteUI.UI.Components
         }
 
         /// <summary>
+        /// Removes a Child Element at the specified index.
+        /// </summary>
+        /// <param name="index">The index from which to remove the Child Element.</param>
+        public void RemoveAt(int index)
+        {
+            Children.RemoveAt(index);
+            ApplyLayout();
+        }
+
+        /// <summary>
         /// Removes all child components from the panel.
         /// </summary>
         public void Clear()
