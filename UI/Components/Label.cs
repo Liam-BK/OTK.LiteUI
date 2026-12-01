@@ -320,11 +320,17 @@ namespace OTK.LiteUI.UI.Components
         {
             if (!WithinBounds(pos)) return -1;
             int line = FindLineFromPos(pos);
+            var result = FindCaretIndexFromPos(pos.X, line);
+            return result;
+        }
+
+        public int FindCaretIndexFromPos(float x, int line)
+        {
             var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this);
-            pos -= visualOffset;
+            x -= visualOffset.X;
             for (int i = 0; i < _lines[line].Count; i++)
             {
-                if (_lines[line][i].position.X > pos.X) return i;
+                if (_lines[line][i].position.X > x) return i;
             }
             return _lines[line].Count;
         }

@@ -311,7 +311,7 @@ namespace OTK.LiteUI.UI.Components
         /// <summary>
         /// Gets the preferred horizontal caret position used when navigating between lines.
         /// </summary>
-        public int desiredColumn = 0;
+        public float desiredX = 0;
 
         protected int selectionAnchorIndex = 0;
 
@@ -492,7 +492,8 @@ namespace OTK.LiteUI.UI.Components
             {
                 caretIndex = Math.Max(0, caretIndex - 1);
             }
-            desiredColumn = caretIndex;
+            var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this).X;
+            desiredX = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset;
         }
 
         private void MoveUp()
@@ -503,8 +504,11 @@ namespace OTK.LiteUI.UI.Components
             }
             else
             {
+                var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this).X;
+                var x = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset;
                 caretLine = Math.Max(0, caretLine - 1);
-                caretIndex = Math.Min(label.FindLineEndIndex(caretLine), desiredColumn);
+                // caretIndex = label.FindCaretIndexFromPos(x, caretLine);
+                caretIndex = Math.Min(label.FindLineEndIndex(caretLine), label.FindCaretIndexFromPos(desiredX, caretLine));
             }
         }
 
@@ -519,7 +523,8 @@ namespace OTK.LiteUI.UI.Components
             {
                 caretIndex++;
             }
-            desiredColumn = caretIndex;
+            var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this).X;
+            desiredX = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset;
         }
 
         private void MoveDown()
@@ -530,8 +535,12 @@ namespace OTK.LiteUI.UI.Components
             }
             else
             {
+                var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this).X;
+                var x = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset;
                 caretLine = Math.Min(label.TotalLines - 1, caretLine + 1);
-                caretIndex = Math.Min(label.FindLineEndIndex(caretLine), desiredColumn);
+                // caretIndex = label.FindCaretIndexFromPos(x, caretLine);
+                // caretIndex = Math.Min(label.FindLineEndIndex(caretLine), desiredColumn);
+                caretIndex = Math.Min(label.FindLineEndIndex(caretLine), label.FindCaretIndexFromPos(desiredX, caretLine));
             }
         }
 
@@ -719,7 +728,9 @@ namespace OTK.LiteUI.UI.Components
             sb.Insert(Math.Clamp(SubstringStartIndex, 0, Text.Length), character);
             caretIndex++;
             CollapseSelectionRight();
-            desiredColumn = caretIndex;
+            var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this).X;
+            desiredX = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset;
+            // desiredColumn = caretIndex;
             Text = sb.ToString();
             label.ForceUpdateGlyphs();
             UpdateCaretPosition();
@@ -749,7 +760,8 @@ namespace OTK.LiteUI.UI.Components
                     var sb = new StringBuilder(Text);
                     sb.Insert(GlobalCaretIndex, '\n');
                     caretIndex = 0;
-                    desiredColumn = caretIndex;
+                    var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this).X;
+                    desiredX = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset;
                     caretLine++;
                     CollapseSelectionRight();
                     Text = sb.ToString();
@@ -772,7 +784,9 @@ namespace OTK.LiteUI.UI.Components
                 var sb = new StringBuilder(Text);
                 sb.Insert(GlobalCaretIndex, '\t');
                 caretIndex++;
-                desiredColumn = caretIndex;
+                var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this).X;
+                desiredX = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset;
+                // desiredColumn = caretIndex;
                 CollapseSelectionRight();
                 Text = sb.ToString();
                 label.ForceUpdateGlyphs();
@@ -883,11 +897,13 @@ namespace OTK.LiteUI.UI.Components
                 return base.OnClickDown(mouse);
             }
             IsClicked = true;
-            Vector2 convertedMouse = Canvas.ConvertMouseScreenCoords(mouse.Position);
+            var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this);
+            Vector2 convertedMouse = Canvas.ConvertMouseScreenCoords(mouse.Position) - visualOffset;
             Canvas.SetFocus(this);
             caretLine = label.FindLineFromPos(mouse);
             caretIndex = convertedMouse.X <= label.Bounds.Z ? label.FindCaretIndexFromPos(mouse) : label.FindLineEndIndex(caretLine);
-            desiredColumn = caretIndex;
+            desiredX = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset.X;
+            // desiredColumn = caretIndex;
             selectionAnchorIndex = caretIndex;
             selectionAnchorLine = caretLine;
             UpdateCaretPosition();
@@ -913,10 +929,12 @@ namespace OTK.LiteUI.UI.Components
             }
             if (IsClicked)
             {
-                Vector2 convertedMouse = Canvas.ConvertMouseScreenCoords(mouse.Position);
+                var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this);
+                Vector2 convertedMouse = Canvas.ConvertMouseScreenCoords(mouse.Position) - visualOffset;
                 caretLine = label.FindLineFromPos(mouse);
                 caretIndex = convertedMouse.X <= label.Bounds.Z ? label.FindCaretIndexFromPos(mouse) : label.FindLineEndIndex(caretLine);
-                desiredColumn = caretIndex;
+                desiredX = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset.X;
+                // desiredColumn = caretIndex;
                 UpdateCaretPosition();
                 ApplyAutoScroll();
                 return true;

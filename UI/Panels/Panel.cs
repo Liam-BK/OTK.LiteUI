@@ -51,8 +51,8 @@ namespace OTK.LiteUI.UI.Components
             {
                 var view = ViewPort;
                 var contentBounds = ContentBounds;
-                var contentWidth = Math.Abs(contentBounds.Z - contentBounds.X);
-                var contentHeight = Math.Abs(contentBounds.W - contentBounds.Y);
+                var contentWidth = Math.Max(contentBounds.Z - contentBounds.X, 0);
+                var contentHeight = Math.Max(contentBounds.W - contentBounds.Y, 0);
                 return new Vector2(Math.Max(contentWidth - (view.Z - view.X), 0), Math.Max(contentHeight - (view.W - view.Y), 0));
             }
         }
