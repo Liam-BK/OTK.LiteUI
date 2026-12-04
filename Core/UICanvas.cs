@@ -391,7 +391,6 @@ namespace OTK.LiteUI.Core
             if (ComponentCounts.ContainsKey(type)) ComponentCounts[type] = ComponentCounts[type] + 1;
             else ComponentCounts.Add(type, 0);
             var result = $"{type.Name}_{ComponentCounts[type]}";
-            Console.WriteLine($"{type.Name}_{ComponentCounts[type]}");
             return result;
         }
 

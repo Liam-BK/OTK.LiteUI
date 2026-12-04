@@ -277,7 +277,7 @@ namespace OTK.LiteUI.UI.Components
 
         private bool SetFlags(MouseState mouse)
         {
-            if (Parent is null || Parent is not UIComponent && _isResizable && !isResizing)
+            if ((Parent is null || Parent is not UIComponent) && _isResizable && !isResizing)
             {
                 var anchorOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this);
                 var convertedMouse = Canvas.ConvertMouseScreenCoords(mouse.Position) - anchorOffset;
