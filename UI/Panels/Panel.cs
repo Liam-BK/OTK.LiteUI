@@ -70,21 +70,22 @@ namespace OTK.LiteUI.UI.Components
             }
         }
 
-        private Vector4 ContentBounds
+        public Vector4 ContentBounds
         {
             get
             {
                 if (Children.Count == 0)
                 {
-                    return Vector4.Zero;
+                    return new Vector4(ViewPort.Xy);
                 }
-                var result = Children[0].Bounds;
+                var result = new Vector4(ViewPort.Xy);
                 for (int i = 0; i < Children.Count; i++)
                 {
-                    result.X = Math.Min(Children[i].Bounds.X, result.X);
-                    result.Y = Math.Min(Children[i].Bounds.Y, result.Y);
-                    result.Z = Math.Max(Children[i].Bounds.Z, result.Z);
-                    result.W = Math.Max(Children[i].Bounds.W, result.W);
+                    var child = Children[i];
+                    result.Y = Math.Min(child.Bounds.Y, result.Y);
+                    result.W = Math.Max(child.Bounds.W, result.W);
+                    result.X = Math.Min(child.Bounds.X, result.X);
+                    result.Z = Math.Max(child.Bounds.Z, result.Z);
                 }
                 return result;
             }

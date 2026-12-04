@@ -146,7 +146,6 @@ namespace OTK.LiteUI.UI.Components
             set
             {
                 _bounds = value;
-                // _bounds = new Vector4(value.X, value.Y - LineSpacing, value.Z, value.W);
                 Size = (value.W - value.Y) * 0.5f;
                 var y = value.Y + (value.W - value.Y) * 0.25f;
                 float x;
@@ -354,7 +353,7 @@ namespace OTK.LiteUI.UI.Components
             if (Canvas.DefaultFontKey == "") return;
             _lines.Clear();
             _lines.Add([]);
-            _bounds = new Vector4(Origin.X, Origin.Y, Origin.X, Origin.Y);
+            // _bounds = new Vector4(Origin.X, Origin.Y, Origin.X, Origin.Y);
             int currentLine = 0;
             float XCursor = Origin.X;
             float YCursor = Origin.Y;
@@ -423,12 +422,6 @@ namespace OTK.LiteUI.UI.Components
                 glyph.position = new Vector2(XCursor + glyphWidth * 0.5f * Size, YCursor - glyphHeight * 0.5f * Size - offset.Y * Size);
                 glyph.size = new Vector2(glyphWidth * Size, glyphHeight * Size);
 
-                float left = glyph.position.X - glyph.size.X * 0.5f;
-                float right = glyph.position.X + glyph.size.X * 0.5f;
-
-                _bounds.X = Math.Min(_bounds.X, left);
-                _bounds.Z = Math.Max(_bounds.Z, right);
-
                 glyph.UVOffset = new Vector2(UVs.X, 1 - UVs.W);
                 glyph.UVRange = new Vector2(UVs.Z - UVs.X, UVs.W - UVs.Y);
                 glyph.colour = Colour;
@@ -437,9 +430,21 @@ namespace OTK.LiteUI.UI.Components
                 _lines[currentLine].Add(glyph);
                 XCursor += advance * Size + kern * Size + offset.X * Size;
             }
-            _bounds.Y = Origin.Y - (_lines.Count - 1) * (Size + LineSpacing) - LineSpacing;
-            _bounds.W = Origin.Y + Size;
             ShiftAlignment();
+            _bounds.X = float.PositiveInfinity;
+            _bounds.Z = float.NegativeInfinity;
+
+            foreach (var line in _lines)
+            {
+                foreach (var glyph in line)
+                {
+                    float left = glyph.position.X - glyph.size.X * 0.5f;
+                    float right = glyph.position.X + glyph.size.X * 0.5f;
+
+                    _bounds.X = Math.Min(_bounds.X, left);
+                    _bounds.Z = Math.Max(_bounds.Z, right);
+                }
+            }
             _isDirty = false;
         }
 
