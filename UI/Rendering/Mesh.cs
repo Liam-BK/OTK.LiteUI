@@ -9,7 +9,7 @@ namespace OTK.LiteUI.UI.Rendering
     /// vertex array object describing its vertex attribute layout.
     /// Supports loading mesh data from 3D model files.
     /// </summary>
-    public class Mesh : IDisposable
+    internal class Mesh : IDisposable
     {
         /// <summary>
         /// Specifies the type and component count of a vertex attribute.
@@ -122,7 +122,7 @@ namespace OTK.LiteUI.UI.Rendering
         /// <exception cref="FileNotFoundException">
         /// Thrown if the model file cannot be found.
         /// </exception>
-        public static Mesh Load(string path, int sceneMeshIndex = 0)
+        internal static Mesh Load(string path, int sceneMeshIndex = 0)
         {
             var stream = ResourceIO.GetLoadingStream(path);
 

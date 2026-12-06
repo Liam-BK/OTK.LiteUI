@@ -59,12 +59,12 @@ namespace OTK.LiteUI.UI.Rendering
         /// <summary>
         /// Gets or sets the mesh used for rendering.
         /// </summary>
-        public Mesh? Mesh = null;
+        internal Mesh? Mesh = null;
 
         /// <summary>
         /// Gets or sets the material used for rendering.
         /// </summary>
-        public Material? Material = null;
+        internal Material? Material = null;
 
         /// <summary>
         /// Gets the number of complete instances currently stored in the instance data buffer.
@@ -100,7 +100,7 @@ namespace OTK.LiteUI.UI.Rendering
         /// <param name="mesh">The mesh to render.</param>
         /// <param name="material">The material to use when rendering.</param>
         /// <param name="attributeLayout">The ordered layout of per-instance vertex attributes.</param>
-        public Renderer(Mesh mesh, Material material, InstanceAttribType[] attributeLayout)
+        internal Renderer(Mesh mesh, Material material, InstanceAttribType[] attributeLayout)
         {
             Mesh = mesh;
             Material = material;

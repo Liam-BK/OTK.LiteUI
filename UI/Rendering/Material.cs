@@ -10,7 +10,7 @@ namespace OTK.LiteUI.UI.Rendering
     /// Represents a rendering material containing a shader program, configurable
     /// uniform values, and OpenGL render state settings.
     /// </summary>
-    public class Material
+    internal class Material
     {
         private Shader? shader = null;
 
