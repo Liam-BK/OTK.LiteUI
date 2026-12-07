@@ -489,7 +489,7 @@ namespace OTK.LiteUI.Core
         /// Sets the currently focused UI component.
         /// </summary>
         /// <param name="component">The component to focus, or <see langword="null"/> to clear focus.</param>
-        public void SetFocus(UIComponent? component)
+        public static void SetFocus(UIComponent? component)
         {
             if (FocusedComponent == component)
                 return;
@@ -501,13 +501,14 @@ namespace OTK.LiteUI.Core
 
         private void OnClickDown(MouseState mouse)
         {
+            SetFocus(null);
             for (int i = elements.Count - 1; i >= 0; i--)
             {
-                var component = elements[i];
-                if (component.OnClickDown(mouse))
+                var element = elements[i];
+                if (element.OnClickDown(mouse))
                 {
                     elements[i] = elements[^1];
-                    elements[^1] = component;
+                    elements[^1] = element;
                     break;
                 }
             }
@@ -555,8 +556,8 @@ namespace OTK.LiteUI.Core
         {
             for (int i = elements.Count - 1; i >= 0; i--)
             {
-                var c = elements[i];
-                if (c.OnClickUp(mouse))
+                var element = elements[i];
+                if (element.OnClickUp(mouse))
                 {
                     break;
                 }

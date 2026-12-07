@@ -891,19 +891,14 @@ namespace OTK.LiteUI.UI.Components
         /// </returns>
         public override bool OnClickDown(MouseState mouse)
         {
-            if (!WithinBounds(mouse) || !IsVisible)
-            {
-                UICanvas.FocusedComponent = null;
-                return base.OnClickDown(mouse);
-            }
+            if (!WithinBounds(mouse) || !IsVisible) return base.OnClickDown(mouse);
             IsClicked = true;
             var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this);
             Vector2 convertedMouse = Canvas.ConvertMouseScreenCoords(mouse.Position) - visualOffset;
-            Canvas.SetFocus(this);
+            UICanvas.SetFocus(this);
             caretLine = label.FindLineFromPos(mouse);
             caretIndex = convertedMouse.X <= label.Bounds.Z ? label.FindCaretIndexFromPos(mouse) : label.FindLineEndIndex(caretLine);
             desiredX = label.FindCaretPosFromIndex(caretIndex, caretLine).X + visualOffset.X;
-            // desiredColumn = caretIndex;
             selectionAnchorIndex = caretIndex;
             selectionAnchorLine = caretLine;
             UpdateCaretPosition();
