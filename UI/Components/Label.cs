@@ -431,18 +431,31 @@ namespace OTK.LiteUI.UI.Components
                 XCursor += advance * Size + kern * Size + offset.X * Size;
             }
             ShiftAlignment();
-            _bounds.X = float.PositiveInfinity;
-            _bounds.Z = float.NegativeInfinity;
-
-            foreach (var line in _lines)
+            if (string.IsNullOrEmpty(Text))
             {
-                foreach (var glyph in line)
-                {
-                    float left = glyph.position.X - glyph.size.X * 0.5f;
-                    float right = glyph.position.X + glyph.size.X * 0.5f;
+                _bounds = new Vector4(Origin.X, Origin.Y, Origin.X, Origin.Y);
+            }
+            else
+            {
+                _bounds.X = float.PositiveInfinity;
+                _bounds.Z = float.NegativeInfinity;
+                _bounds.Y = float.PositiveInfinity;
+                _bounds.W = float.NegativeInfinity;
 
-                    _bounds.X = Math.Min(_bounds.X, left);
-                    _bounds.Z = Math.Max(_bounds.Z, right);
+                foreach (var line in _lines)
+                {
+                    foreach (var glyph in line)
+                    {
+                        float left = glyph.position.X - glyph.size.X * 0.5f;
+                        float right = glyph.position.X + glyph.size.X * 0.5f;
+                        float bottom = glyph.position.Y - glyph.size.Y * 0.5f;
+                        float top = glyph.position.Y + glyph.size.Y * 0.5f;
+
+                        _bounds.X = Math.Min(_bounds.X, left);
+                        _bounds.Z = Math.Max(_bounds.Z, right);
+                        _bounds.Y = Math.Min(_bounds.Y, bottom);
+                        _bounds.W = Math.Max(_bounds.W, top);
+                    }
                 }
             }
             _isDirty = false;

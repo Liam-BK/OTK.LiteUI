@@ -76,9 +76,9 @@ namespace OTK.LiteUI.UI.Components
             {
                 if (Children.Count == 0)
                 {
-                    return new Vector4(ViewPort.Xy);
+                    return new Vector4(ViewPort.X, ViewPort.W, ViewPort.X, ViewPort.W);
                 }
-                var result = new Vector4(ViewPort.Xy);
+                var result = new Vector4(ViewPort.X, ViewPort.W, ViewPort.X, ViewPort.W);
                 for (int i = 0; i < Children.Count; i++)
                 {
                     var child = Children[i];
