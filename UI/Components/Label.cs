@@ -353,7 +353,6 @@ namespace OTK.LiteUI.UI.Components
             if (Canvas.DefaultFontKey == "") return;
             _lines.Clear();
             _lines.Add([]);
-            // _bounds = new Vector4(Origin.X, Origin.Y, Origin.X, Origin.Y);
             int currentLine = 0;
             float XCursor = Origin.X;
             float YCursor = Origin.Y;
@@ -374,33 +373,35 @@ namespace OTK.LiteUI.UI.Components
                     continue;
                 }
 
+
                 if (c == '\t')
                 {
-                    var spaceAdvance = fontData.GlyphAdvances[' '] / fontData.ScaleFactor * Size;
-                    var tempCharBounds = fontData.GlyphBounds[' '] / fontData.ScaleFactor * Size;
-                    var tempOffset = fontData.Offsets[' '] / fontData.ScaleFactor * Size;
-                    var tabWidth = spaceAdvance * tabSize;
+                    float spaceAdvance = fontData.GlyphAdvances[' '] / fontData.ScaleFactor * Size;
 
-                    float tabStart = XCursor;
+                    float tabWidth = spaceAdvance * tabSize;
+
                     float relativeX = XCursor - Origin.X;
-                    float tabEnd = (1 + MathF.Floor(relativeX / tabWidth)) * tabWidth + Origin.X;
-                    float tabCenter = (tabStart + tabEnd) * 0.5f;
+                    float tabEnd = Origin.X + (MathF.Floor(relativeX / tabWidth + 0.01f) + 1) * tabWidth;
+                    float testWidth = tabEnd - XCursor;
+                    float testHeight = Size;
+                    float tabX = (XCursor + tabEnd) * 0.5f + 0.1f;
+                    float tabY = YCursor - testHeight * 0.5f;
+                    var tabGlyph = new UIQuad();
+                    tabGlyph.position = new Vector2(tabX, tabY);
+                    tabGlyph.size = new Vector2(testWidth, testHeight);
+                    tabGlyph.textureLayer = -1;
+                    tabGlyph.colour = Vector4.Zero;
 
-                    var tempGlyphHeight = tempCharBounds.W - tempCharBounds.Y;
+                    _lines[currentLine].Add(tabGlyph);
 
-                    var tempGlyph = new UIQuad();
-                    tempGlyph.position = new Vector2(tabCenter, YCursor - tempGlyphHeight * 0.5f * Size - tempOffset.Y * Size);
-                    tempGlyph.size = new Vector2(tabEnd - tabStart, tempGlyphHeight * Size);
-                    tempGlyph.textureLayer = -1;
-                    tempGlyph.colour = Vector4.Zero;
-                    _lines[currentLine].Add(tempGlyph);
                     XCursor = tabEnd;
+
                     continue;
                 }
 
                 if (!fontData.GlyphUVs.TryGetValue(c, out var UVs)) continue;
-                if (!fontData.GlyphBounds.TryGetValue(c, out var charBounds)) continue;
                 if (!fontData.Offsets.TryGetValue(c, out var offset)) continue;
+                if (!fontData.GlyphBounds.TryGetValue(c, out var charBounds)) continue;
                 if (!fontData.GlyphAdvances.TryGetValue(c, out var advance)) continue;
 
                 float kern = 0.0f;

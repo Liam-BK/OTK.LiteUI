@@ -457,6 +457,7 @@ namespace OTK.LiteUI.UI.Components
         {
             if (GlobalCaretIndex >= Text.Length) return;
             var sb = new StringBuilder(Text);
+            Console.WriteLine($"Text.Length: {Text.Length}, " + $"Caret: {GlobalCaretIndex}, " + $"Anchor: {GlobalAnchorIndex}, " + $"Start: {SubstringStartIndex}, " + $"Range: {range}, " + $"CaretLine: {caretLine}, " + $"CaretIndex: {caretIndex}, " + $"AnchorLine: {selectionAnchorLine}, " + $"AnchorIndex: {selectionAnchorIndex}");
             sb.Remove(SubstringStartIndex, range);
             Text = sb.ToString();
             label.ForceUpdateGlyphs();
@@ -610,21 +611,37 @@ namespace OTK.LiteUI.UI.Components
         private void Cut()
         {
             Copy();
-            RemoveCharacter(SelectedRange);
+            var range = SelectedRange;
             CollapseSelectionLeft();
+            RemoveCharacter(range);
         }
 
         private void Paste()
         {
             var inserted = Canvas.ClipboardString;
-            int caretShift = inserted.Length;
-            RemoveCharacter(SelectedRange);
+            var range = SelectedRange;
+
             CollapseSelectionLeft();
+            RemoveCharacter(range);
+
             var sb = new StringBuilder(Text);
-            sb.Insert(SubstringStartIndex, inserted);
+            sb.Insert(GlobalCaretIndex, inserted);
             Text = sb.ToString();
+
+            int lastNewLine = inserted.LastIndexOf('\n');
+
+            if (lastNewLine >= 0)
+            {
+                int newLines = inserted.Count(c => c == '\n');
+                caretLine += newLines;
+                caretIndex = inserted.Length - lastNewLine - 1;
+            }
+            else
+            {
+                caretIndex += inserted.Length;
+            }
+
             label.ForceUpdateGlyphs();
-            caretIndex += caretShift;
             CollapseSelectionRight();
         }
 
@@ -723,8 +740,9 @@ namespace OTK.LiteUI.UI.Components
             var character = (char)e.Unicode;
             if (IsSelecting)
             {
-                RemoveCharacter(SelectedRange);
+                var range = SelectedRange;
                 CollapseSelectionLeft();
+                RemoveCharacter(range);
             }
             var sb = new StringBuilder(Text);
             sb.Insert(Math.Clamp(SubstringStartIndex, 0, Text.Length), character);
@@ -756,8 +774,9 @@ namespace OTK.LiteUI.UI.Components
                 {
                     if (IsSelecting)
                     {
-                        RemoveCharacter(SelectedRange);
+                        var range = SelectedRange;
                         CollapseSelectionLeft();
+                        RemoveCharacter(range);
                     }
                     var sb = new StringBuilder(Text);
                     sb.Insert(GlobalCaretIndex, '\n');
@@ -780,8 +799,9 @@ namespace OTK.LiteUI.UI.Components
             {
                 if (IsSelecting)
                 {
-                    RemoveCharacter(SelectedRange);
+                    var range = SelectedRange;
                     CollapseSelectionLeft();
+                    RemoveCharacter(range);
                 }
                 var sb = new StringBuilder(Text);
                 sb.Insert(GlobalCaretIndex, '\t');
