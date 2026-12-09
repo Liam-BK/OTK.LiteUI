@@ -457,7 +457,6 @@ namespace OTK.LiteUI.UI.Components
         {
             if (GlobalCaretIndex >= Text.Length) return;
             var sb = new StringBuilder(Text);
-            Console.WriteLine($"Text.Length: {Text.Length}, " + $"Caret: {GlobalCaretIndex}, " + $"Anchor: {GlobalAnchorIndex}, " + $"Start: {SubstringStartIndex}, " + $"Range: {range}, " + $"CaretLine: {caretLine}, " + $"CaretIndex: {caretIndex}, " + $"AnchorLine: {selectionAnchorLine}, " + $"AnchorIndex: {selectionAnchorIndex}");
             sb.Remove(SubstringStartIndex, range);
             Text = sb.ToString();
             label.ForceUpdateGlyphs();
