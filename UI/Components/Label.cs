@@ -90,7 +90,15 @@ namespace OTK.LiteUI.UI.Components
         /// </summary>
         public int TotalLines
         {
-            get => _lines.Count;
+            get
+            {
+                int result = 1;
+                foreach (var c in Text)
+                {
+                    if (c == '\n') result++;
+                }
+                return result;
+            }
         }
 
         private readonly List<List<UIQuad>> _lines = [];

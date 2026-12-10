@@ -63,6 +63,8 @@ namespace OTK.LiteUI.UI.Components
                 {
                     bool textChanged = value != label.Text;
                     label.Text = value;
+                    caretLine = Math.Clamp(caretLine, 0, label.TotalLines - 1);
+                    selectionAnchorLine = caretLine;
                     if (textChanged) OnTextChanged?.Invoke();
                 }
             }
@@ -300,15 +302,27 @@ namespace OTK.LiteUI.UI.Components
 
         private float _caretBlinkAccumulation = 0;
 
+        private int _caretIndex = 0;
+
         /// <summary>
         /// Gets or sets the caret's horizontal character index within the current line.
         /// </summary>
-        public int caretIndex = 0;
+        public int caretIndex
+        {
+            get { return _caretIndex; }
+            set { _caretIndex = value; }
+        }
+
+        private int _caretLine = 0;
 
         /// <summary>
         /// Gets or sets the zero-based index of the line containing the caret.
         /// </summary>
-        public int caretLine = 0;
+        public int caretLine
+        {
+            get { return _caretLine; }
+            set { _caretLine = value; }
+        }
 
         /// <summary>
         /// Gets the preferred horizontal caret position used when navigating between lines.
@@ -404,6 +418,15 @@ namespace OTK.LiteUI.UI.Components
         /// Thrown when no default canvas is assigned.
         /// </exception>
         public TextField(Vector4 bounds, float inset = 10, float uvInset = 0.25F, Vector4? colour = null) : this(UICanvas.Default ?? throw new InvalidOperationException("Default Canvas must not be null for this Constructor. Try Creating a new UICanvas or assigning a UICanvas instance to UICanvas.Default"), bounds, inset, uvInset, colour) { }
+
+        private void ResetCaret()
+        {
+            caretLine = 0;
+            caretIndex = 0;
+
+            selectionAnchorLine = 0;
+            selectionAnchorIndex = 0;
+        }
 
         private void UpdateLabelOrigin()
         {
@@ -646,68 +669,83 @@ namespace OTK.LiteUI.UI.Components
 
         private void SubmitHighlightData(Renderer renderer)
         {
-            var globalIndex = GlobalCaretIndex;
-            var globalAnchor = GlobalAnchorIndex;
-            if (globalIndex == globalAnchor) return;
-            var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this);
-            if (caretLine == selectionAnchorLine)
+            try
             {
-                var left = label.FindCaretPosFromIndex(globalIndex < globalAnchor ? caretIndex : selectionAnchorIndex, globalIndex < globalAnchor ? caretLine : selectionAnchorLine);
-                var right = label.FindCaretPosFromIndex(globalIndex < globalAnchor ? selectionAnchorIndex : caretIndex, globalIndex < globalAnchor ? selectionAnchorLine : caretLine);
-                var highlightQuad = new UIQuad
+                var globalIndex = GlobalCaretIndex;
+                var globalAnchor = GlobalAnchorIndex;
+                if (globalIndex == globalAnchor) return;
+                var visualOffset = Canvas.AnchorTypeOffsets[(int)Anchor](Canvas.CanvasSize, this);
+                if (caretLine == selectionAnchorLine)
                 {
-                    position = new Vector2((left.X + right.X) * 0.5f, (left.Y + right.Y) * 0.5f),
-                    size = new Vector2(right.X - left.X, TextSize + Label.LineSpacing),
-                    colour = new Vector4(0, 0, 1, 0.25f),
-                    textureLayer = -1
-                };
-                var temp = Utils.Clip(highlightQuad, ViewPort);
-                temp.position += visualOffset;
-                renderer.AddInstance(temp);
-            }
-            else
-            {
-                var startIndex = globalIndex < globalAnchor ? caretIndex : selectionAnchorIndex;
-                var startLine = globalIndex < globalAnchor ? caretLine : selectionAnchorLine;
-                var endIndex = globalIndex < globalAnchor ? selectionAnchorIndex : caretIndex;
-                var endLine = globalIndex < globalAnchor ? selectionAnchorLine : caretLine;
-                for (int i = startLine; i <= endLine; i++)
+                    var left = label.FindCaretPosFromIndex(globalIndex < globalAnchor ? caretIndex : selectionAnchorIndex, globalIndex < globalAnchor ? caretLine : selectionAnchorLine);
+                    var right = label.FindCaretPosFromIndex(globalIndex < globalAnchor ? selectionAnchorIndex : caretIndex, globalIndex < globalAnchor ? selectionAnchorLine : caretLine);
+                    var highlightQuad = new UIQuad
+                    {
+                        position = new Vector2((left.X + right.X) * 0.5f, (left.Y + right.Y) * 0.5f),
+                        size = new Vector2(right.X - left.X, TextSize + Label.LineSpacing),
+                        colour = new Vector4(0, 0, 1, 0.25f),
+                        textureLayer = -1
+                    };
+                    var temp = Utils.Clip(highlightQuad, ViewPort);
+                    temp.position += visualOffset;
+                    renderer.AddInstance(temp);
+                }
+                else
                 {
-                    if (i == startLine)
+                    var startIndex = globalIndex < globalAnchor ? caretIndex : selectionAnchorIndex;
+                    var startLine = globalIndex < globalAnchor ? caretLine : selectionAnchorLine;
+                    var endIndex = globalIndex < globalAnchor ? selectionAnchorIndex : caretIndex;
+                    var endLine = globalIndex < globalAnchor ? selectionAnchorLine : caretLine;
+                    for (int i = startLine; i <= endLine; i++)
                     {
-                        var left = label.FindCaretPosFromIndex(startIndex, i);
-                        var right = label.FindCaretPosFromIndex(label.FindLineEndIndex(i), i);
-                        var result = new UIQuad
+                        if (i == startLine)
                         {
-                            position = new Vector2((left.X + right.X) * 0.5f, (left.Y + right.Y) * 0.5f),
-                            size = new Vector2(right.X - left.X, TextSize + Label.LineSpacing),
-                            colour = new Vector4(0, 0, 1, 0.25f),
-                            textureLayer = -1
-                        };
-                        var temp = Utils.Clip(result, ViewPort);
-                        temp.position += visualOffset;
-                        renderer.AddInstance(temp);
-                    }
-                    else if (i == endLine)
-                    {
-                        var left = label.FindCaretPosFromIndex(0, i);
-                        var right = label.FindCaretPosFromIndex(endIndex, i);
-                        var result = new UIQuad
+                            var left = label.FindCaretPosFromIndex(startIndex, i);
+                            var right = label.FindCaretPosFromIndex(label.FindLineEndIndex(i), i);
+                            var result = new UIQuad
+                            {
+                                position = new Vector2((left.X + right.X) * 0.5f, (left.Y + right.Y) * 0.5f),
+                                size = new Vector2(right.X - left.X, TextSize + Label.LineSpacing),
+                                colour = new Vector4(0, 0, 1, 0.25f),
+                                textureLayer = -1
+                            };
+                            var temp = Utils.Clip(result, ViewPort);
+                            temp.position += visualOffset;
+                            renderer.AddInstance(temp);
+                        }
+                        else if (i == endLine)
                         {
-                            position = new Vector2((left.X + right.X) * 0.5f, (left.Y + right.Y) * 0.5f),
-                            size = new Vector2(right.X - left.X, TextSize + Label.LineSpacing),
-                            colour = new Vector4(0, 0, 1, 0.25f),
-                            textureLayer = -1
-                        };
-                        var temp = Utils.Clip(result, ViewPort);
-                        temp.position += visualOffset;
-                        renderer.AddInstance(temp);
-                    }
-                    else
-                    {
-                        renderer.AddInstance(FullLineHighlight(i));
+                            var left = label.FindCaretPosFromIndex(0, i);
+                            var right = label.FindCaretPosFromIndex(endIndex, i);
+                            var result = new UIQuad
+                            {
+                                position = new Vector2((left.X + right.X) * 0.5f, (left.Y + right.Y) * 0.5f),
+                                size = new Vector2(right.X - left.X, TextSize + Label.LineSpacing),
+                                colour = new Vector4(0, 0, 1, 0.25f),
+                                textureLayer = -1
+                            };
+                            var temp = Utils.Clip(result, ViewPort);
+                            temp.position += visualOffset;
+                            renderer.AddInstance(temp);
+                        }
+                        else
+                        {
+                            renderer.AddInstance(FullLineHighlight(i));
+                        }
                     }
                 }
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                Console.WriteLine($"Caret line: {caretLine}");
+                Console.WriteLine($"Caret index: {caretIndex}");
+                Console.WriteLine($"Anchor line: {selectionAnchorLine}");
+                Console.WriteLine($"Anchor index: {selectionAnchorIndex}");
+                Console.WriteLine($"Global caret: {GlobalCaretIndex}");
+                Console.WriteLine($"Global anchor: {GlobalAnchorIndex}");
+                Console.WriteLine($"Total lines: {TotalLines}");
+                Console.WriteLine($"Text length: {Text.Length}");
+                Console.WriteLine($"Exception: {ex.StackTrace}");
             }
         }
 

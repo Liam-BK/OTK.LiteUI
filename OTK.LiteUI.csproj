@@ -5,7 +5,7 @@
     <TargetFramework>net8.0</TargetFramework>
 
     <PackageId>OTK.LiteUI</PackageId>
-    <Version>2.0.15</Version>
+    <Version>2.0.16</Version>
     <Authors>Liam Burr-Knight</Authors>
 
     <Description>A lightweight and performant UI library for use with OpenTK.</Description>
@@ -25,18 +25,20 @@
   <ItemGroup>
     <PackageReference Include="AssimpNet" Version="4.1.0" />
     <PackageReference Include="OpenTK" Version="4.9.4" />
-    <PackageReference Include="StbImageSharp" Version="2.30.15" />
-    <PackageReference Include="StbTrueTypeSharp" Version="1.26.12" />
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
+    <PackageReference Include="StbTrueTypeSharp" Version="1.26.13" />
     <PackageReference Include="Syntellect.Typography.OpenFont.Net6" Version="1.0.0" />
     <None Include="Docs/README.md" Pack="true" PackagePath="\" />
+    <PackageReference Include="System.Net.Http" Version="4.3.4" />
+    <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Assets/Shaders/**/*.*"/>
-    <EmbeddedResource Include="Assets/Kerning/DefaultKerning.txt"/>
-    <EmbeddedResource Include="Assets/Kerning/DefaultKerningItalic.txt"/>
-    <EmbeddedResource Include="Assets/Materials/**/*"/>
-    <EmbeddedResource Include="Assets/Meshes/**/*"/>
+    <EmbeddedResource Include="Assets/Shaders/**/*.*" />
+    <EmbeddedResource Include="Assets/Kerning/DefaultKerning.txt" />
+    <EmbeddedResource Include="Assets/Kerning/DefaultKerningItalic.txt" />
+    <EmbeddedResource Include="Assets/Materials/**/*" />
+    <EmbeddedResource Include="Assets/Meshes/**/*" />
   </ItemGroup>
 
 </Project>
