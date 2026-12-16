@@ -163,22 +163,6 @@ namespace OTK.LiteUI.UI.Components
         public bool isResizing = false;
 
         /// <summary>
-        /// Gets or sets whether the panel and its children are visible.
-        /// </summary>
-        public override bool IsVisible
-        {
-            get => base.IsVisible;
-            set
-            {
-                base.IsVisible = value;
-                foreach (var element in Children)
-                {
-                    element.IsVisible = value;
-                }
-            }
-        }
-
-        /// <summary>
         /// Initializes a panel on the specified canvas using the supplied layout.
         /// </summary>
         /// <param name="canvas">The canvas to register the panel with.</param>
