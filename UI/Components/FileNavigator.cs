@@ -177,7 +177,7 @@ namespace OTK.LiteUI.UI.Components
             var middlePanelLayer1 = new Panel(canvas, defaultBounds, new HorizontalSplitLayoutAbsoluteFirst(padding, 100, 1), 0, 0);
             middlePanelLayer1.Colour = Vector4.Zero;
             panel.AddChild(middlePanelLayer1);
-            var bottomPanelLayer1 = new Panel(canvas, defaultBounds, new HorizontalSplitLayoutAbsoluteLast(padding, 130, 1), 0, 0);
+            var bottomPanelLayer1 = new Panel(canvas, defaultBounds, new HorizontalSplitLayoutAbsoluteLast(padding, 160, 1), 0, 0);
             bottomPanelLayer1.Colour = Vector4.Zero;
             panel.AddChild(bottomPanelLayer1);
             QuickAccess = new Panel(canvas, defaultBounds, new VerticalLayout(25, 0), 0, 0);
