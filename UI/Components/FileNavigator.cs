@@ -165,9 +165,11 @@ namespace OTK.LiteUI.UI.Components
         public FileNavigator(UICanvas canvas, Vector4 bounds)
         {
             Canvas = canvas;
+            Canvas.Register(this);
             var defaultBounds = new Vector4(0, 0, 20, 20);
             float padding = 10;
             panel = new Panel(canvas, bounds, new VerticalSplitLayoutSandwich(padding, 25, 25, 1));
+            Canvas.Deregister(panel);
             // panel.IsResizable = true;
             var topPanelLayer1 = new Panel(canvas, defaultBounds, new HorizontalSplitLayoutAbsoluteFirst(padding, 50, 1), 0, 0);
             topPanelLayer1.Colour = Vector4.Zero;
@@ -616,7 +618,7 @@ namespace OTK.LiteUI.UI.Components
 
         public FileReference(UICanvas canvas, Vector4 bounds, string text = "", float inset = 10, float uvInset = 0.25F, Vector4? colour = null) : base(canvas, bounds, text, inset, uvInset, colour)
         {
-            this.Canvas = canvas;
+            Canvas = canvas;
             label.Alignment = TextAlignment.Left;
             label.Origin = new Vector2(Bounds.X + Inset, label.Origin.Y);
             label.ClipBounds = bounds;
