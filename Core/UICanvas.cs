@@ -507,8 +507,7 @@ namespace OTK.LiteUI.Core
                 var element = elements[i];
                 if (element.OnClickDown(mouse))
                 {
-                    elements[i] = elements[^1];
-                    elements[^1] = element;
+                    BringToFront(element);
                     break;
                 }
             }
@@ -517,6 +516,11 @@ namespace OTK.LiteUI.Core
             {
                 element.OnClickDownNoConsume(mouse);
             }
+        }
+
+        public void BringToFront(UIElement element)
+        {
+            if (elements.Remove(element)) elements.Add(element);
         }
 
         private void OnMouseWheel(MouseState mouse)
