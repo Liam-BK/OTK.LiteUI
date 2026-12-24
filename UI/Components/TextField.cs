@@ -310,7 +310,7 @@ namespace OTK.LiteUI.UI.Components
         public int caretIndex
         {
             get { return _caretIndex; }
-            set { _caretIndex = value; }
+            set { _caretIndex = Math.Clamp(value, 0, Text.Length); }
         }
 
         private int _caretLine = 0;
@@ -321,7 +321,7 @@ namespace OTK.LiteUI.UI.Components
         public int caretLine
         {
             get { return _caretLine; }
-            set { _caretLine = value; }
+            set { _caretLine = Math.Clamp(value, 0, TotalLines - 1); }
         }
 
         /// <summary>
@@ -329,9 +329,19 @@ namespace OTK.LiteUI.UI.Components
         /// </summary>
         public float desiredX = 0;
 
-        protected int selectionAnchorIndex = 0;
+        private int _selectionAnchorIndex = 0;
+        public int selectionAnchorIndex
+        {
+            get { return _selectionAnchorIndex; }
+            set { _selectionAnchorIndex = Math.Clamp(value, 0, Text.Length); }
+        }
 
-        protected int selectionAnchorLine = 0;
+        private int _selectionAchorLine = 0;
+        protected int selectionAnchorLine
+        {
+            get { return _selectionAchorLine; }
+            set { _selectionAchorLine = Math.Clamp(value, 0, TotalLines - 1); }
+        }
 
         private bool IsSelecting
         {
