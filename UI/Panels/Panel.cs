@@ -372,8 +372,9 @@ namespace OTK.LiteUI.UI.Components
                 return true;
             }
             if (!WithinBounds(mouse)) return false;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 bool result = element.OnClickDown(mouse);
                 if (result) return true;
             }
@@ -387,8 +388,9 @@ namespace OTK.LiteUI.UI.Components
         public override void OnClickDownNoConsume(MouseState mouse)
         {
             if (!IsVisible) return;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 element.OnClickDownNoConsume(mouse);
             }
             base.OnClickDownNoConsume(mouse);
@@ -405,8 +407,9 @@ namespace OTK.LiteUI.UI.Components
         public override bool OnClickUp(MouseState mouse)
         {
             if (!IsVisible || !WithinBounds(mouse)) return false;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 bool result = element.OnClickUp(mouse);
                 if (result) return true;
             }
@@ -421,8 +424,9 @@ namespace OTK.LiteUI.UI.Components
         public override void OnClickUpNoConsume(MouseState mouse)
         {
             if (!IsVisible) return;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 element.OnClickUpNoConsume(mouse);
             }
             isResizing = false;
@@ -447,8 +451,9 @@ namespace OTK.LiteUI.UI.Components
 
             if (!WithinBounds(mouse)) return false;
 
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 bool result = element.OnMouseMove(mouse);
                 if (result) return true;
             }
@@ -462,8 +467,9 @@ namespace OTK.LiteUI.UI.Components
         public override void OnMouseMoveNoConsume(MouseState mouse)
         {
             if (!IsVisible) return;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 element.OnMouseMoveNoConsume(mouse);
             }
             base.OnMouseMoveNoConsume(mouse);
@@ -479,8 +485,9 @@ namespace OTK.LiteUI.UI.Components
         public override bool OnMouseWheel(MouseState mouse)
         {
             if (!IsVisible || !WithinBounds(mouse)) return false;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 bool result = element.OnMouseWheel(mouse);
                 if (result)
                 {
@@ -500,8 +507,9 @@ namespace OTK.LiteUI.UI.Components
         public override void OnMouseWheelNoConsume(MouseState mouse)
         {
             if (!IsVisible) return;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 element.OnMouseWheelNoConsume(mouse);
             }
             base.OnMouseWheelNoConsume(mouse);
@@ -514,8 +522,9 @@ namespace OTK.LiteUI.UI.Components
         public override void OnKeyDown(KeyboardKeyEventArgs e)
         {
             if (!IsVisible) return;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 element.OnKeyDown(e);
             }
         }
@@ -527,8 +536,9 @@ namespace OTK.LiteUI.UI.Components
         public override void OnKeyUp(KeyboardKeyEventArgs e)
         {
             if (!IsVisible) return;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 element.OnKeyUp(e);
             }
         }
@@ -540,8 +550,9 @@ namespace OTK.LiteUI.UI.Components
         public override void OnTextInput(TextInputEventArgs e)
         {
             if (!IsVisible) return;
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 element.OnTextInput(e);
             }
         }
@@ -556,8 +567,9 @@ namespace OTK.LiteUI.UI.Components
         {
             if (!IsVisible) return;
             if (Layout is not null) ApplyLayout();
-            foreach (var element in Children)
+            for (int i = Children.Count - 1; i >= 0; i--)
             {
+                var element = Children[i];
                 if (element.Bounds.X > Bounds.Z || element.Bounds.Z < Bounds.X || element.Bounds.Y > Bounds.W || element.Bounds.W < Bounds.Y) continue;
                 element.OnUpdate(deltaTime, mouse, keyboard);
             }
